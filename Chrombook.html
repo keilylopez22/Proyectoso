@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulación Dinámica Chromebook</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #1e1e1e;
+    color: white;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    text-align: center;
+    padding: 20px;
+    background: #4285F4;
+    color: white;
+  }
+  .container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin: 20px;
+  }
+  .block {
+    background: #2c2c2c;
+    border-radius: 10px;
+    padding: 20px;
+    width: 300px;
+    margin: 10px;
+    text-align: center;
+    position: relative;
+  }
+  .block h3 {
+    margin-top: 0;
+  }
+  .kernel-light {
+    width: 20px;
+    height: 20px;
+    margin: 5px;
+    display: inline-block;
+    border-radius: 50%;
+    background: #555;
+    transition: 0.3s;
+  }
+  .process {
+    margin: 5px 0;
+    padding: 8px;
+    background: #444;
+    border-radius: 5px;
+    transition: 0.3s;
+  }
+  .running { background: #34A853; }
+  .waiting { background: #FBC02D; }
+  .error { background: #EA4335; }
+  button {
+    margin: 5px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+  }
+  .btn-run { background: #4285F4; }
+  .btn-all { background: #FBBC05; }
+  table {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    display: none;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+    color: white;
+  }
+  th { background: #4285F4; color: white; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Simulación Dinámica del Kernel Chromebook</h1>
+  <p>Visualización de procesos, hilos y ejecución de programas</p>
+</header>
+
+<div class="container">
+  <div class="block" id="kernel">
+    <h3>Kernel</h3>
+    <div id="kernel-lights"></div>
+  </div>
+  <div class="block" id="apps">
+    <h3>Aplicaciones</h3>
+    <div class="process" id="app1">Chrome</div>
+    <div class="process" id="app2">Docs</div>
+    <div class="process" id="app3">Terminal</div>
+  </div>
+  <div class="block" id="controls">
+    <h3>Controles</h3>
+    <button class="btn-run" onclick="runSingle()">Ejecutar un programa</button>
+    <button class="btn-all" onclick="runAll()">Ejecutar todos</button>
+  </div>
+</div>
+
+<table id="summary">
+  <thead>
+    <tr>
+      <th>Programa</th>
+      <th>Tiempo de respuesta (ms)</th>
+      <th>Uso CPU (%)</th>
+      <th>Conectividad</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const apps = [
+  {id: 'app1', name: 'Chrome'},
+  {id: 'app2', name: 'Docs'},
+  {id: 'app3', name: 'Terminal'}
+];
+
+const kernelLightsContainer = document.getElementById('kernel-lights');
+const kernelLights = [];
+for (let i = 0; i < 10; i++) {
+  const light = document.createElement('div');
+  light.classList.add('kernel-light');
+  kernelLightsContainer.appendChild(light);
+  kernelLights.push(light);
+}
+
+// Función para encender luces simulando hilos activos
+function flashKernelLights(count) {
+  kernelLights.forEach((light, i) => {
+    if(i < count){
+      light.style.background = '#34A853';
+    } else {
+      light.style.background = '#555';
+    }
+  });
+}
+
+// Simula ejecución de un app con hilos
+function runApp(app) {
+  const el = document.getElementById(app.id);
+  el.classList.add('running');
+  flashKernelLights(Math.floor(Math.random()*kernelLights.length)+1);
+  return new Promise(resolve => {
+    const time = Math.floor(Math.random() * 2000) + 500;
+    const interval = setInterval(() => {
+      flashKernelLights(Math.floor(Math.random()*kernelLights.length)+1);
+    }, 200);
+    setTimeout(() => {
+      clearInterval(interval);
+      el.classList.remove('running');
+      flashKernelLights(0);
+      resolve({program: app.name, response: time, cpu: Math.floor(Math.random()*50+10), network: Math.random()>0.5?'Activa':'Inactiva'});
+    }, time);
+  });
+}
+
+async function runSingle() {
+  const randomApp = apps[Math.floor(Math.random()*apps.length)];
+  const result = await runApp(randomApp);
+  addToTable(result);
+}
+
+async function runAll() {
+  const results = [];
+  for (const app of apps) {
+    const result = await runApp(app);
+    results.push(result);
+  }
+  results.forEach(r => addToTable(r));
+}
+
+function addToTable(data) {
+  const tbody = document.querySelector('#summary tbody');
+  const row = document.createElement('tr');
+  row.innerHTML = `<td>${data.program}</td><td>${data.response}</td><td>${data.cpu}</td><td>${data.network}</td>`;
+  tbody.appendChild(row);
+  document.getElementById('summary').style.display = 'table';
+}
+</script>
+
+</body>
+</html>

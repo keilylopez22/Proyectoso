@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Avanzado de Kernels — ChromeOS vs Windows vs macOS vs Linux</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .kernel-area {
+    position: relative;
+    height: 240px;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .core {
+    position: absolute;
+    border-radius: 50%;
+    top: 80px;
+    left: calc(50% - 40px);
+    width: 80px;
+    height: 80px;
+    opacity: 0.8;
+    animation: pulse 2s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.2); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 0.9; }
+  }
+  .component {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    position: absolute;
+    opacity: 0.3;
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .component.active {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  .flow {
+    position: absolute;
+    height: 6px;
+    width: 6px;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: flow 3s linear infinite;
+  }
+  @keyframes flow {
+    0% { top: 200px; left: 50%; opacity: 1; }
+    100% { top: 0; left: calc(50% + 60px); opacity: 0; }
+  }
+  #resumenTabla {
+    opacity: 0;
+    transition: opacity 1s;
+  }
+</style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="text-center py-8">
+  <h1 class="text-3xl font-bold mb-2">Simulador Avanzado de Kernels</h1>
+  <p class="text-gray-600 mb-6">Observa cómo cada sistema operativo gestiona procesos, memoria, drivers y red/nube</p>
+  <div class="flex justify-center gap-3 mb-6">
+    <button id="simularTodos" class="bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700">Simular todos</button>
+    <button id="resetear" class="bg-gray-300 px-4 py-2 rounded-lg hover:bg-gray-400">Resetear</button>
+    <button id="mostrarTabla" class="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">Mostrar Comparativa</button>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 px-6">
+  <!-- Windows -->
+  <div class="bg-white rounded-2xl shadow-lg p-5 text-center">
+    <h2 class="text-xl font-semibold text-blue-600">Windows</h2>
+    <p class="text-sm text-gray-500 mb-2">Kernel NT (Híbrido)</p>
+    <div id="kernelWin" class="kernel-area bg-blue-50"></div>
+    <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 simular" data-sistema="win">Simular</button>
+  </div>
+
+  <!-- macOS -->
+  <div class="bg-white rounded-2xl shadow-lg p-5 text-center">
+    <h2 class="text-xl font-semibold text-green-600">macOS</h2>
+    <p class="text-sm text-gray-500 mb-2">Kernel XNU (Mach/Híbrido)</p>
+    <div id="kernelMac" class="kernel-area bg-green-50"></div>
+    <button class="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 simular" data-sistema="mac">Simular</button>
+  </div>
+
+  <!-- Linux -->
+  <div class="bg-white rounded-2xl shadow-lg p-5 text-center">
+    <h2 class="text-xl font-semibold text-orange-600">Linux</h2>
+    <p class="text-sm text-gray-500 mb-2">Kernel Monolítico</p>
+    <div id="kernelLin" class="kernel-area bg-orange-50"></div>
+    <button class="mt-4 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 simular" data-sistema="lin">Simular</button>
+  </div>
+
+  <!-- ChromeOS -->
+  <div class="bg-white rounded-2xl shadow-lg p-5 text-center">
+    <h2 class="text-xl font-semibold text-purple-600">ChromeOS</h2>
+    <p class="text-sm text-gray-500 mb-2">Kernel Linux (modificado)</p>
+    <div id="kernelChr" class="kernel-area bg-purple-50"></div>
+    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 simular" data-sistema="chr">Simular</button>
+  </div>
+</div>
+
+<!-- Tabla comparativa -->
+<div id="resumenTabla" class="max-w-4xl mx-auto mt-8 p-6 bg-white rounded-2xl shadow-lg">
+  <h2 class="text-2xl font-bold mb-4 text-center">Comparación de Kernels</h2>
+  <table class="w-full text-left border-collapse">
+    <thead>
+      <tr class="bg-gray-200">
+        <th class="border px-4 py-2">Sistema</th>
+        <th class="border px-4 py-2">Tipo de Kernel</th>
+        <th class="border px-4 py-2">Tiempo de respuesta</th>
+        <th class="border px-4 py-2">Multitarea</th>
+        <th class="border px-4 py-2">Conectividad / Nube</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="hover:bg-gray-50">
+        <td class="border px-4 py-2">Windows</td>
+        <td class="border px-4 py-2">NT (Híbrido)</td>
+        <td class="border px-4 py-2">Alta</td>
+        <td class="border px-4 py-2">Preemptiva</td>
+        <td class="border px-4 py-2">Local / Red</td>
+      </tr>
+      <tr class="hover:bg-gray-50">
+        <td class="border px-4 py-2">macOS</td>
+        <td class="border px-4 py-2">XNU (Mach/Híbrido)</td>
+        <td class="border px-4 py-2">Alta</td>
+        <td class="border px-4 py-2">Preemptiva</td>
+        <td class="border px-4 py-2">Local / Nube</td>
+      </tr>
+      <tr class="hover:bg-gray-50">
+        <td class="border px-4 py-2">Linux</td>
+        <td class="border px-4 py-2">Monolítico</td>
+        <td class="border px-4 py-2">Muy alta</td>
+        <td class="border px-4 py-2">Preemptiva / Time-sharing</td>
+        <td class="border px-4 py-2">Local / Servidores</td>
+      </tr>
+      <tr class="hover:bg-gray-50">
+        <td class="border px-4 py-2">ChromeOS</td>
+        <td class="border px-4 py-2">Linux modificado</td>
+        <td class="border px-4 py-2">Alta</td>
+        <td class="border px-4 py-2">Preemptiva</td>
+        <td class="border px-4 py-2">Optimizado para nube</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+const sistemas = {
+  win: { color: "#2563eb" },
+  mac: { color: "#16a34a" },
+  lin: { color: "#ea580c" },
+  chr: { color: "#7c3aed" }
+};
+
+function crearSimulacion(id, color, extra=false) {
+  const area = document.getElementById(id);
+  area.innerHTML = "";
+
+  // Núcleo principal
+  const core = document.createElement("div");
+  core.classList.add("core");
+  core.style.background = color;
+  area.appendChild(core);
+
+  // Componentes del kernel
+  const componentes = ["Scheduler", "Memory", "Drivers", "Network"];
+  const posiciones = [
+    { top: "20px", left: "calc(50% - 30px)" },
+    { top: "80px", left: "10px" },
+    { top: "80px", left: "calc(100% - 70px)" },
+    { top: "160px", left: "calc(50% - 30px)" }
+  ];
+
+  componentes.forEach((comp, i) => {
+    const c = document.createElement("div");
+    c.classList.add("component");
+    c.style.background = color;
+    c.style.top = posiciones[i].top;
+    c.style.left = posiciones[i].left;
+    c.dataset.comp = comp;
+    area.appendChild(c);
+  });
+
+  // Efecto de flujo (procesos)
+  for (let i = 0; i < 8; i++) {
+    const f = document.createElement("div");
+    f.classList.add("flow");
+    f.style.background = color;
+    f.style.animationDelay = `${Math.random() * 2}s`;
+    area.appendChild(f);
+  }
+
+  // Secuencia de activación
+  let delay = 0;
+  document.querySelectorAll(`#${id} .component`).forEach((c, i) => {
+    setTimeout(() => c.classList.add("active"), delay);
+    delay += 800;
+  });
+
+  // Extra para ChromeOS (apps web + nube)
+  if (extra) {
+    setTimeout(() => {
+      const nube = document.createElement("div");
+      nube.classList.add("component", "active");
+      nube.style.background = "#93c5fd";
+      nube.style.width = "70px";
+      nube.style.height = "70px";
+      nube.style.top = "30px";
+      nube.style.left = "calc(50% - 35px)";
+      nube.style.boxShadow = "0 0 15px rgba(147,197,253,0.7)";
+      area.appendChild(nube);
+    }, 3500);
+  }
+}
+
+function simularSistema(sistema) {
+  const cfg = sistemas[sistema];
+  crearSimulacion(`kernel${sistema.charAt(0).toUpperCase() + sistema.slice(1)}`, cfg.color, sistema === "chr");
+}
+
+// Botones de simulación
+document.querySelectorAll(".simular").forEach(btn => {
+  btn.addEventListener("click", () => simularSistema(btn.dataset.sistema));
+});
+
+document.getElementById("simularTodos").addEventListener("click", () => {
+  ["win", "mac", "lin", "chr"].forEach(s => simularSistema(s));
+});
+
+// Resetear
+document.getElementById("resetear").addEventListener("click", () => {
+  ["kernelWin", "kernelMac", "kernelLin", "kernelChr"].forEach(id => {
+    document.getElementById(id).innerHTML = "";
+  });
+  document.getElementById("resumenTabla").style.opacity = "0";
+});
+
+// Mostrar tabla comparativa por botón
+document.getElementById("mostrarTabla").addEventListener("click", () => {
+  const tabla = document.getElementById("resumenTabla");
+  tabla.style.opacity = "1";
+});
+</script>
+
+</body>
+</html>
